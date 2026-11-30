@@ -1,3 +1,4 @@
+/* Shared color tokens and user-selectable board themes. */
 :root {
   color-scheme: light;
   --page: #f5f4f0;
@@ -120,6 +121,7 @@ body[data-mode="dark"] .continue-card { border-color: #415544; background: #2734
 body[data-mode="dark"] .continue-card small { color: #aebdae; }
 body[data-mode="dark"] .history-table-heading { border-color: var(--line); color: #aab4aa; }
 
+/* Shared controls, page shell, and home-screen setup cards. */
 * { box-sizing: border-box; }
 
 body {
@@ -228,6 +230,7 @@ h1 { margin: 0; color: #202b25; font-size: clamp(26px, 3vw, 35px); font-weight: 
 .continue-card strong { font-size: 12px; }
 .continue-card small { margin-top: 3px; color: #728174; font-size: 10px; }
 
+/* Live match layout: board, player clocks, move history, and evaluation panels. */
 .game-page-heading { display: flex; align-items: end; justify-content: space-between; padding: 22px 0 17px; }
 .back-link { display: block; margin-bottom: 9px; color: #7c857d; font-size: 11px; }
 .back-link:hover { color: var(--green); }
@@ -311,6 +314,7 @@ h1 { margin: 0; color: #202b25; font-size: clamp(26px, 3vw, 35px); font-weight: 
 .resign-control:hover:not(:disabled) { border-color: #dcbab4; background: #fff9f8; }
 .error-message { min-height: 16px; margin: 3px 0; color: #a34438; font-size: 11px; }
 
+/* History, settings, and modal dialog surfaces. */
 .screen-heading { padding: 32px 0 22px; }
 .screen-heading h1 { font-size: 28px; }
 .history-summary { display: grid; grid-template-columns: repeat(3, minmax(100px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -390,6 +394,7 @@ body[data-mode="dark"] .info-button { border-color: var(--line); background: #22
 body[data-mode="dark"] .info-button:hover { background: #29382d; }
 body[data-mode="dark"] .architecture-card { border-color: var(--line); background: var(--surface-soft); }
 
+/* Adapt the same screen layouts for wide, tablet, and phone viewports. */
 @media (min-width: 1450px) {
   .main-content { padding-right: 60px; padding-left: 60px; }
   .game-layout { grid-template-columns: minmax(420px, 1fr) 315px; }

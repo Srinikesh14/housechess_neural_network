@@ -75,6 +75,7 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
             temporary_path.unlink()
 
 
+# Build fixed, game-disjoint development and sealed datasets before experiments.
 def prepare_datasets(
     pgn_path: Path,
     output_dir: Path,
@@ -292,6 +293,7 @@ def prepare_datasets(
     return manifest
 
 
+# Load position rows with strict schema and size limits.
 def load_dataset(path: Path, limit: int = MAX_DATASET_POSITIONS) -> list[dict[str, Any]]:
     path = Path(path)
     if not path.is_file():
@@ -334,6 +336,7 @@ def load_dataset(path: Path, limit: int = MAX_DATASET_POSITIONS) -> list[dict[st
     return records
 
 
+# Verify a dataset still matches its prepared split and recorded content hash.
 def _require_dataset_split(path: Path, expected_split: str) -> dict[str, Any]:
     path = Path(path)
     manifest_path = path.parent / "manifest.json"
@@ -355,6 +358,7 @@ def _require_dataset_split(path: Path, expected_split: str) -> dict[str, Any]:
     return manifest
 
 
+# Measure prediction quality and enforce the supported V2 network shape.
 def _prediction_metrics(
     model: MLP, records: list[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -410,6 +414,7 @@ def _array_summary(values: np.ndarray) -> dict[str, Any]:
     }
 
 
+# Give the LLM a small, read-only tool surface over weights and development positions.
 class WSPTools:
     """Bounded local analysis tools; no filesystem or code-execution tool exists."""
 
@@ -795,6 +800,7 @@ class WSPTools:
         }
 
 
+# Format a bounded list of influential parameter values for inspection tools.
 def _top_values(values: np.ndarray, limit: int) -> list[dict[str, Any]]:
     flat = np.asarray(values, dtype=np.float64).ravel()
     indices = np.argsort(np.abs(flat))[-limit:][::-1]
@@ -804,6 +810,7 @@ def _top_values(values: np.ndarray, limit: int) -> list[dict[str, Any]]:
     ]
 
 
+# Read provider settings from the process environment or the local ignored .env file.
 def _project_env_value(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if value:
@@ -833,6 +840,7 @@ def _load_api_key() -> str:
     )
 
 
+# Keep the provider call small and avoid writing credentials to experiment logs.
 class OpenRouterClient:
     """Small OpenAI-compatible client; API keys are never written to logs."""
 
@@ -904,6 +912,7 @@ class OpenRouterClient:
         return content.strip()
 
 
+# Run bounded analysis steps and record the model's rationale and unapplied proposal.
 def run_analysis(
     model_path: Path,
     dataset_path: Path,
@@ -1077,6 +1086,7 @@ def run_analysis(
     return run_dir
 
 
+# Validate any proposed edit against the baseline and explicit approval before applying.
 def apply_proposal(
     proposal_path: Path,
     baseline_path: Path,
@@ -1157,6 +1167,7 @@ def apply_proposal(
     return result
 
 
+# Compare a candidate with its baseline on a named split before considering acceptance.
 def evaluate_candidate(
     baseline_path: Path,
     candidate_path: Path,
@@ -1205,6 +1216,7 @@ def evaluate_candidate(
     return report
 
 
+# Require the sealed-set criteria and confirmation before saving an accepted copy.
 def accept_candidate(
     report_path: Path,
     accepted_path: Path,
@@ -1287,6 +1299,7 @@ def accept_candidate(
     return result
 
 
+# Measure playing outcomes separately from regression metrics.
 def benchmark_playing_strength(
     baseline_path: Path,
     candidate_path: Path,
@@ -1352,6 +1365,7 @@ def benchmark_playing_strength(
     return report
 
 
+# Dispatch dataset, analysis, candidate, acceptance, and benchmark CLI workflows.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)

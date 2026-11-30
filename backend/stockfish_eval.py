@@ -16,6 +16,7 @@ import chess.engine
 MATE_TARGET_FLOOR = 0.9
 
 
+# Keep the raw score and its normalized target together for the training pipeline.
 @dataclass(frozen=True)
 class PositionEvaluation:
     """A White-perspective teacher score and its network-scale target."""
@@ -25,6 +26,7 @@ class PositionEvaluation:
     target: float
 
 
+# Convert centipawn and mate scores into bounded, White-perspective targets.
 def normalize_centipawns(score_cp: float, scale: float = 400.0) -> float:
     if not math.isfinite(score_cp) or not math.isfinite(scale) or scale <= 0.0:
         raise ValueError("Centipawn score must be finite and scale must be positive.")
@@ -37,6 +39,7 @@ def normalize_mate(mate_plies: int) -> float:
     return sign * (MATE_TARGET_FLOOR + (1.0 - MATE_TARGET_FLOOR) / (abs(mate_plies) + 1))
 
 
+# Include move history so positions with different repetition contexts stay distinct.
 def position_key(board: chess.Board) -> str:
     """Hash the FEN-relevant state and available move history for repetition context."""
     history = hashlib.sha256(
@@ -53,6 +56,7 @@ def position_key(board: chess.Board) -> str:
     return hashlib.sha256(json.dumps(state, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
+# Cache raw teacher scores against both position identity and engine search settings.
 class EvaluationCache:
     """SQLite cache keyed by position and the exact Stockfish search profile."""
 
@@ -173,6 +177,7 @@ class StockfishEvaluationError(RuntimeError):
     """An engine evaluation failed and the position cannot be labeled."""
 
 
+# Manage one reusable UCI engine and translate its scores into cached training labels.
 class StockfishEvaluator:
     """Own one UCI engine process and reuse it across positions."""
 

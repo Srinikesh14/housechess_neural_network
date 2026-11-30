@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="style.css?v=5">
   </head>
   <body>
+    <!-- Shared shell for navigation and the app's home, game, history, and settings screens. -->
     <div class="app-frame">
       <aside class="sidebar">
         <a class="brand" href="#" data-screen="home" aria-label="House Chess home">
@@ -31,6 +32,7 @@
           </div>
         </header>
 
+        <!-- Game setup and recent activity. -->
         <section id="home-screen" class="screen">
           <div class="welcome-row">
             <div>
@@ -114,6 +116,7 @@
           <p id="home-error" class="error-message" role="alert"></p>
         </section>
 
+        <!-- Live board, move history, clocks, evaluation, and game controls. -->
         <section id="game-screen" class="screen hidden">
           <div class="game-page-heading">
             <div>
@@ -177,6 +180,7 @@
           </div>
         </section>
 
+        <!-- Browser-local records and user preferences. -->
         <section id="history-screen" class="screen hidden">
           <div class="screen-heading">
             <p class="eyebrow">YOUR RECORD</p>
@@ -224,6 +228,7 @@
       </main>
     </div>
 
+    <!-- Native dialogs keep move promotion, confirmations, and model details in one layer. -->
     <dialog id="promotion-dialog" class="app-dialog">
       <form method="dialog">
         <p class="eyebrow">PROMOTION</p>

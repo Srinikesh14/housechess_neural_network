@@ -14,6 +14,7 @@ EN_PASSANT_OFFSET = LEGACY_INPUT_SIZE
 HALFMOVE_CLOCK_OFFSET = EN_PASSANT_OFFSET + 64
 
 
+# Preserve the original feature layout for checkpoints trained on V1 inputs.
 def encode_board_v1(board: chess.Board) -> NDArray[np.float32]:
     """Encode the legacy 773-value representation for original models."""
     features = np.zeros(LEGACY_INPUT_SIZE, dtype=np.float32)
@@ -31,6 +32,7 @@ def encode_board_v1(board: chess.Board) -> NDArray[np.float32]:
     return features
 
 
+# Extend V1's board and castling features with en-passant and draw-clock state.
 def encode_board(board: chess.Board) -> NDArray[np.float32]:
     """Encode a board as 12 piece planes plus 70 state features.
 
@@ -50,6 +52,7 @@ def encode_board(board: chess.Board) -> NDArray[np.float32]:
     return features
 
 
+# Provide the same V2 encoding when callers have a FEN instead of a Board.
 def encode_fen(fen: str) -> NDArray[np.float32]:
     """Parse a FEN string and encode its position."""
     return encode_board(chess.Board(fen))

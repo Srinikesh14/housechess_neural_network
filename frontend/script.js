@@ -29,6 +29,7 @@ let availableModels = {};
 const $ = selector => document.querySelector(selector);
 const boardElement = $("#chessboard");
 
+// Centralize browser storage, API requests, appearance preferences, and navigation.
 function readStorage(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -118,6 +119,7 @@ function getHistory() {
   return Array.isArray(saved) ? saved.filter(entry => entry && typeof entry.id === "string") : [];
 }
 
+// Convert FEN into display-ready squares and render the board from current game state.
 function getActiveColor() {
   return game?.fen.split(" ")[1] || "w";
 }
@@ -194,6 +196,7 @@ function pieceName(symbol) {
   return `${symbol === symbol.toUpperCase() ? "White" : "Black"} ${names[symbol.toLowerCase()]}`;
 }
 
+// Render the player strips and game panels from the current match state.
 function renderPlayers() {
   if (!game) return;
   const aiMode = game.mode === "ai";
@@ -314,6 +317,7 @@ function renderGame() {
   renderStatus();
 }
 
+// Synchronize the active game and scores with the backend and local storage.
 function persistActiveGame() {
   if (game && !game.finished) writeStorage(STORAGE.activeGame, game);
 }
@@ -345,6 +349,7 @@ async function refreshPosition() {
   renderGame();
 }
 
+// Finalize results and update the browser-local game record.
 function storeGameResult() {
   if (game.saved) return;
   game.saved = true;
@@ -380,6 +385,7 @@ function finishGame(result, termination) {
   renderGame();
 }
 
+// Tick the active player's clock and periodically persist an unfinished game.
 function clockStep() {
   if (!game || game.finished || !game.clockEnabled || busy) {
     lastClockTick = Date.now();
@@ -406,6 +412,7 @@ function startClock() {
   if (game?.clockEnabled) clockTimer = setInterval(clockStep, 250);
 }
 
+// Create or replace a game, retaining its selected AI version in saved state.
 function createGame(mode, color, clockMinutes, modelVersion = "v1") {
   const chosenColor = color === "random"
     ? (Math.random() < 0.5 ? "w" : "b")
@@ -464,6 +471,7 @@ function snapshotGame() {
   });
 }
 
+// Apply a validated move, then refresh board state and check terminal conditions.
 async function applyMove(uci) {
   const moverColor = getActiveColor();
   const matchingMove = legalMoves.find(move => move.uci === uci);
@@ -515,6 +523,7 @@ function canClaimDraw() {
   return Number(game.fen.split(" ")[4]) >= 100 || countPositionOccurrences(game) >= 3;
 }
 
+// Request a one-ply AI move for the saved position and discard stale responses.
 async function maybePlayAiTurn() {
   if (!game || game.finished || game.mode !== "ai" || getActiveColor() === game.playerColor) return;
   $("#game-status").textContent = "Neural network is thinking…";
@@ -530,6 +539,7 @@ async function maybePlayAiTurn() {
   await applyMove(move.uci);
 }
 
+// Translate board clicks into legal moves, including promotion selection.
 async function playSelectedMove(move) {
   await runGameAction(async () => {
     await applyMove(move.uci);
@@ -717,6 +727,7 @@ async function maybeResumeGame() {
   return true;
 }
 
+// Present recent and finished games, plus a safe resume path for unfinished matches.
 function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
@@ -845,6 +856,7 @@ function renderHome() {
   }
 }
 
+// Reflect backend model availability and initialize sound/theme preferences.
 function renderConnection(connected, models = {}) {
   apiConnected = connected;
   availableModels = models;
@@ -885,6 +897,7 @@ function initializeSettings() {
   $("#sound-toggle").checked = settings.sound;
 }
 
+// Wire page controls to the state and rendering functions above.
 document.querySelectorAll("[data-screen]").forEach(button => {
   button.addEventListener("click", event => {
     event.preventDefault();
@@ -995,6 +1008,7 @@ $("#model-info-dialog").addEventListener("click", event => {
   if (event.target === $("#model-info-dialog")) $("#model-info-dialog").close();
 });
 
+// Start the app after registering controls and checking backend availability.
 function showError(message) {
   const target = $("#game-screen").classList.contains("hidden") ? $("#home-error") : $("#game-error");
   target.textContent = message;

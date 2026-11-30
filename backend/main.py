@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from backend.encoder import INPUT_SIZE, LEGACY_INPUT_SIZE, encode_board, encode_board_v1
 from backend.mlp import MLP
 
+# Resolve and validate the available model checkpoints once when the API starts.
 app = FastAPI(title="Chess ANN", description="Educational NumPy chess evaluator")
 app.add_middleware(
     CORSMiddleware,
@@ -77,6 +78,7 @@ model = MODELS[MODEL_VERSION]
 model_status = MODEL_STATUSES[MODEL_VERSION]
 
 
+# Define the small request payloads shared by the chess endpoints.
 class PositionRequest(BaseModel):
     fen: str = Field(default_factory=lambda: chess.STARTING_FEN)
     model_version: str | None = None
@@ -86,6 +88,7 @@ class MoveRequest(PositionRequest):
     uci: str
 
 
+# Parse positions and route each supported model version through its matching encoder.
 def parse_board(fen: str) -> chess.Board:
     try:
         return chess.Board(fen)
@@ -123,6 +126,7 @@ def get_evaluation(
     return white_score, turn_score
 
 
+# Health and evaluation endpoints expose model availability and position scores.
 @app.get("/api/health")
 def health() -> dict[str, object]:
     return {
@@ -147,6 +151,7 @@ def evaluate_position(request: PositionRequest) -> dict[str, float | str]:
     }
 
 
+# Rule-aware move endpoints delegate board legality and state transitions to python-chess.
 @app.post("/api/legal-moves")
 def legal_moves(request: PositionRequest) -> dict[str, list[dict[str, str | None]]]:
     board = parse_board(request.fen)
@@ -195,6 +200,7 @@ def play_move(request: MoveRequest) -> dict[str, object]:
     }
 
 
+# Select a move by scoring each legal successor position from the mover's perspective.
 @app.post("/api/best-move")
 def best_move(request: PositionRequest) -> dict[str, str | float]:
     board = parse_board(request.fen)

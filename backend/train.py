@@ -28,6 +28,7 @@ DEFAULT_CHECKPOINT = Path(__file__).with_name("models") / "training_checkpoint_v
 DEFAULT_CACHE = Path(__file__).with_name("models") / "stockfish_cache.sqlite3"
 
 
+# Stream plain or compressed PGN data and create reproducible per-game samples.
 @contextmanager
 def open_pgn(path: Path) -> Iterator[TextIO]:
     """Open plain-text PGN or stream a .zst-compressed PGN."""
@@ -61,6 +62,7 @@ def _sampled_boards(
     return sampled
 
 
+# Bind resumable checkpoints to the data, model, and Stockfish settings used.
 def _configuration_signature(
     pgn_path: Path,
     samples_per_game: int,
@@ -93,6 +95,7 @@ def _configuration_signature(
     return json.dumps(configuration, sort_keys=True, separators=(",", ":"))
 
 
+# Save and restore model parameters together with progress needed to resume training.
 def save_checkpoint(
     model: MLP,
     path: Path,
@@ -182,6 +185,7 @@ def load_checkpoint(path: Path) -> tuple[MLP, dict[str, Any]]:
     return MLP.load(path), state
 
 
+# Enumerate games lazily so large archives do not need to fit in memory.
 def _iter_pgn(path: Path) -> Iterator[tuple[int, chess.pgn.Game]]:
     with open_pgn(path) as pgn:
         game_number = 0
@@ -193,6 +197,7 @@ def _iter_pgn(path: Path) -> Iterator[tuple[int, chess.pgn.Game]]:
             yield game_number, game
 
 
+# Coordinate training, whole-game validation, checkpointing, and final model output.
 def train(
     pgn_path: Path,
     output_path: Path = DEFAULT_OUTPUT,
@@ -341,6 +346,7 @@ def train(
             new_before = getattr(teacher, "new_evaluations", 0)
             pass_reached_eof = False
 
+            # Train on four games out of five; validation games never update weights.
             for game_number, game in _iter_pgn(pgn_path):
                 if game_number <= start_game:
                     continue
@@ -422,6 +428,7 @@ def train(
             validation_sum = 0.0
             validation_count = 0
             replayed_positions = 0
+            # Replay held-out positions with the epoch's final weights for validation MSE.
             for game_number, game in _iter_pgn(pgn_path):
                 if game_number > last_game or replayed_positions >= positions_processed:
                     break
@@ -517,6 +524,7 @@ def train(
     return model
 
 
+# Map command-line options onto the resumable training pipeline.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pgn", type=Path, default=DEFAULT_PGN)

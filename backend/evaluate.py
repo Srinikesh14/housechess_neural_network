@@ -25,6 +25,7 @@ DEFAULT_V1 = Path(__file__).with_name("models") / "model_v1_original.npz"
 DEFAULT_V2 = Path(__file__).with_name("models") / "model_v2_stockfish.npz"
 
 
+# Keep model inputs version-aware so each checkpoint is evaluated by its encoder.
 def _encode(model: MLP, board: chess.Board):
     if model.W1.shape[0] == LEGACY_INPUT_SIZE:
         return encode_board_v1(board)
@@ -33,6 +34,7 @@ def _encode(model: MLP, board: chess.Board):
     raise ValueError(f"Unsupported model input dimension: {model.W1.shape[0]}")
 
 
+# Accumulate comparable regression and repeatability metrics without retaining predictions.
 @dataclass
 class RegressionMetrics:
     count: int = 0
@@ -84,6 +86,7 @@ class RegressionMetrics:
         }
 
 
+# Compare both models on the same held-out positions and Stockfish targets.
 def evaluate_regression(
     pgn_path: Path,
     v1: MLP,
@@ -142,6 +145,7 @@ def evaluate_regression(
     }
 
 
+# Select a move by scoring each legal successor position one ply ahead.
 def _choose_model_move(model: MLP, board: chess.Board) -> chess.Move:
     moving_color = board.turn
     best_move: chess.Move | None = None
@@ -210,6 +214,7 @@ def _play_model_game(
     return board, plies
 
 
+# Run paired self-play and Stockfish games, alternating model colors for comparison.
 def play_benchmarks(
     v1: MLP,
     v2: MLP,
@@ -255,6 +260,7 @@ def play_benchmarks(
     return results
 
 
+# Alternate the two models by color from the same starting position.
 def _play_models(
     white_model: MLP,
     black_model: MLP,
@@ -270,6 +276,7 @@ def _play_models(
     return board, plies
 
 
+# Expose regression evaluation and playing benchmarks as one reproducible CLI.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pgn", type=Path, default=DEFAULT_PGN)

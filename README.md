@@ -4,6 +4,47 @@ An educational chess project built with Python, NumPy, FastAPI, and python-chess
 
 > **Model status:** V1 is the preserved original outcome-supervised model. V2 is the separately saved Stockfish-supervised model trained on a 400,000-game subset. Neither model should be described as stronger until held-out evaluation and playing benchmarks support that conclusion.
 
+## Resume-ready project summary
+
+**Chess ANN Lab | Python, NumPy, FastAPI, JavaScript, Stockfish**
+
+Built a browser-based chess application backed by two independently versioned neural-network evaluators implemented with NumPy. Developed a streaming PGN training pipeline that labels sampled positions with Stockfish, caches engine evaluations in SQLite, validates on held-out games, and saves resumable checkpoints. Exposed model evaluation and legal-move services through FastAPI and connected them to a responsive frontend with saved games and model selection.
+
+**Architecture:** custom feed-forward evaluator (`773/838 → 256 → 64 → 1`, ReLU/ReLU/tanh); V1 retains its original outcome-trained weights and encoder, while V2 adds en-passant and halfmove-clock inputs and is trained against normalized Stockfish scores. The web app's move selection scores each legal successor position one ply ahead; it is not a search engine.
+
+**Resume bullets**
+
+- Implemented neural-network inference, backpropagation, gradient descent, and atomic model serialization using NumPy.
+- Built a resumable, compressed-PGN training workflow with deterministic position sampling, Stockfish UCI labels, a settings-aware SQLite cache, and game-disjoint validation.
+- Integrated versioned V1/V2 model selection into FastAPI and a browser chess app, preserving model identity through active games and saved history.
+- Added model-quality evaluation, paired playing benchmarks, gradient checks, and bounded experiments for inspecting proposed weight-space edits.
+
+## System architecture
+
+```text
+Browser (HTML/CSS/JavaScript)
+  ├─ Draws the board, manages local game state, clocks, history, and preferences
+  └─ Sends FEN/model requests ───────────────────────────────┐
+                                                             v
+FastAPI + python-chess                                  HTTP/JSON API
+  ├─ Validates positions and legal moves                      │
+  ├─ Selects V1 or V2 encoder/model                            │
+  └─ Scores every legal successor position (one ply)           │
+                                                             v
+NumPy evaluator: encoded position → 256 ReLU → 64 ReLU → tanh score
+
+Offline training and evaluation:
+PGN stream → deterministic position samples → Stockfish UCI labels
+           → SQLite evaluation cache → NumPy SGD → model/checkpoint
+           → held-out regression and optional paired playing benchmarks
+```
+
+**Runtime flow:** the browser sends FEN positions to FastAPI. `python-chess` supplies legal moves and rule-aware board transitions; the selected model scores positions from White's perspective, and the API also reports the score from the side-to-move perspective. V1 and V2 use matching, separate input encoders and checkpoints.
+
+**Training flow:** the offline trainer streams PGN games (including `.zst` archives), samples positions deterministically, and requests White-perspective labels from a reused Stockfish process. Cached labels are reused only when both the position/history and engine search profile match. Every fifth parsed game is held out from weight updates; model weights and training progress can be resumed from atomic checkpoints.
+
+The browser app is a local single-page client. It stores preferences, unfinished games, and finished-game history in browser storage; it does not provide online multiplayer, accounts, or server-side game persistence.
+
 ## Project layout
 
 - `backend/encoder.py` — V2 838-feature encoder and legacy 773-feature V1 encoder.

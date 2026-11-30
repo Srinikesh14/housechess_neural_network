@@ -29,6 +29,7 @@ class Gradients:
 class MLP:
     """NumPy network with ReLU, ReLU, and tanh activations."""
 
+    # Initialize each dense layer with fan-in-scaled weights and zero biases.
     def __init__(
         self,
         input_size: int = INPUT_SIZE,
@@ -47,6 +48,7 @@ class MLP:
         self.W3 = rng.normal(0.0, np.sqrt(1.0 / hidden2_size), (hidden2_size, 1))
         self.b3 = np.zeros(1, dtype=np.float64)
 
+    # Validate one encoded position before passing it through the network.
     def _validate_input(self, features: NDArray[np.floating]) -> NDArray[np.float64]:
         values = np.asarray(features, dtype=np.float64)
         if values.shape != (self.W1.shape[0],):
@@ -58,6 +60,7 @@ class MLP:
             raise ValueError("Input features must all be finite.")
         return values
 
+    # Run inference: two ReLU hidden layers followed by a bounded White score.
     def forward(self, features: NDArray[np.floating]) -> float:
         """Return a scalar evaluation in [-1, 1], from White's perspective."""
         values = self._validate_input(features)
@@ -66,6 +69,7 @@ class MLP:
         output = np.tanh(hidden2 @ self.W3 + self.b3)
         return float(output[0])
 
+    # Backpropagate one squared-error example through all layers.
     def loss_and_gradients(
         self, features: NDArray[np.floating], target: float
     ) -> Gradients:
@@ -98,6 +102,7 @@ class MLP:
         db1 = dz1
         return Gradients(dW1, db1, dW2, db2, dW3, db3, loss)
 
+    # Apply plain stochastic gradient descent using the single-example gradients.
     def train_step(
         self,
         features: NDArray[np.floating],
@@ -117,6 +122,7 @@ class MLP:
         self.b3 -= learning_rate * gradients.b3
         return gradients.loss
 
+    # Persist checkpoints atomically so an interrupted write cannot replace a valid model.
     def save(self, path: str | Path) -> None:
         """Atomically save parameters and the inferred input representation version."""
         destination = Path(path)
@@ -151,6 +157,7 @@ class MLP:
             if temporary_path is not None and temporary_path.exists():
                 temporary_path.unlink()
 
+    # Rebuild a network only after validating the archive's shapes and metadata.
     @classmethod
     def load(cls, path: str | Path) -> MLP:
         """Load and validate a network saved with :meth:`save`."""

@@ -7,6 +7,7 @@ import numpy as np
 from backend.mlp import MLP
 
 
+# Verify backpropagation by comparing it with central finite differences.
 def run_gradient_check(epsilon: float = 1e-5) -> dict[str, float]:
     """Check every parameter on a tiny network and return error statistics."""
     if epsilon <= 0.0:
